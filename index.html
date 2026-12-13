@@ -40,7 +40,7 @@ button.mini{width:auto;margin-top:12px;padding:8px 16px;font-size:.9rem}
 <canvas aria-hidden="true"></canvas>
 <div class="land" aria-hidden="true"><b style="left:2%"></b><b style="left:13%;height:70px;width:50px"></b><b style="right:3%"></b><b style="right:16%;height:65px;width:46px"></b></div>
 <main>
-<header><h1>Yangi yilingiz bilan!</h1><p>2027-yilga yangi alifbo bilan kiring: Sh → Ş, Ch → Ç, O‘ → Ö, G‘ → Ğ</p><button id="music" class="mini" type="button">🎵 Musiqani yoqish</button></header>
+<header><h1>Yangi yilingiz bilan!</h1><p>2027-yilga yangi alifbo bilan kiring: Sh → Ş, Ch → Ç, O‘ → Ö, G‘ → Ğ</p><button id="music" class="mini" type="button" disabled>🎵 Musiqa qidirilmoqda…</button></header>
 <div class="card">
 <label for="in">Lotin yoki kirill matn</label>
 <textarea id="in" placeholder="Masalan: Toshkent go‘zal shahar / Тошкент гўзал шаҳар"></textarea>
@@ -94,21 +94,28 @@ b.addEventListener('click',async()=>{
 </script>
 <script>
 (()=>{
-const m=document.getElementById('music'),list=['1.mp3','2.mp3','3.mp3'];
-let n=0,fails=0,off=false;
-const au=new Audio(list[0]);
+const m=document.getElementById('music'),au=new Audio();
+let found=[],bag=[],last='',off=false;
 const label=()=>m.textContent=au.paused?'🎵 Musiqani yoqish':'🔇 Musiqani o‘chirish';
-function start(){if(!off&&au.paused&&fails<list.length)au.play().catch(()=>{})}
-function next(){n=(n+1)%list.length;au.src=list[n];start()}
-au.addEventListener('ended',next);
-au.addEventListener('playing',()=>{fails=0;label()});
+function pick(){
+  if(!bag.length){bag=[...found];
+    for(let i=bag.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[bag[i],bag[j]]=[bag[j],bag[i]]}
+    if(bag.length>1&&bag[bag.length-1]===last)bag.unshift(bag.pop())}
+  last=bag.pop();au.src=last;
+}
+const start=()=>{if(!off&&found.length&&au.paused)au.play().catch(()=>{})};
+au.addEventListener('ended',()=>{pick();start()});
+au.addEventListener('playing',label);
 au.addEventListener('pause',label);
-au.addEventListener('error',()=>{if(++fails<list.length)next();else m.textContent='Musiqa fayllari topilmadi'});
-m.addEventListener('click',()=>{if(au.paused){off=false;fails=0;au.src=list[n];start()}else{off=true;au.pause()}});
+m.addEventListener('click',()=>{if(au.paused){off=false;start()}else{off=true;au.pause()}});
 ['click','touchend','keydown'].forEach(t=>document.addEventListener(t,e=>{if(!m.contains(e.target))start()}));
-start();
+Promise.all(Array.from({length:100},(_,i)=>{const f=(i+1)+'.mp3';
+  return fetch(f,{method:'HEAD'}).then(r=>r.ok?f:null).catch(()=>null)})).then(r=>{
+  found=r.filter(Boolean);
+  if(!found.length){m.textContent='Musiqa fayllari topilmadi';return}
+  m.disabled=false;pick();label();start();
+});
 })();
 </script>
 </body>
 </html>
-
