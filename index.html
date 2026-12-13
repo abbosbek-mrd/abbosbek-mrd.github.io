@@ -32,6 +32,7 @@ button:disabled{opacity:.55;cursor:default}
 .land b{position:absolute;bottom:20px;width:70px;height:100px;background:var(--tree);clip-path:polygon(50% 0,75% 33%,63% 33%,88% 66%,72% 66%,100% 100%,0 100%,28% 66%,12% 66%,37% 33%,25% 33%)}
 .land::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-45px;height:85px;border-radius:50%;background:var(--snow)}
 @media (prefers-reduced-motion:reduce){.garland i{animation:none}}
+button.mini{width:auto;margin-top:12px;padding:8px 16px;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -39,10 +40,10 @@ button:disabled{opacity:.55;cursor:default}
 <canvas aria-hidden="true"></canvas>
 <div class="land" aria-hidden="true"><b style="left:2%"></b><b style="left:13%;height:70px;width:50px"></b><b style="right:3%"></b><b style="right:16%;height:65px;width:46px"></b></div>
 <main>
-<header><h1>Yangi yilingiz bilan!</h1><p>2027-yilga yangi alifbo bilan kiring: Sh → Ş, Ch → Ç, O‘ → Ö, G‘ → Ğ</p></header>
+<header><h1>Yangi yilingiz bilan!</h1><p>2027-yilga yangi alifbo bilan kiring: Sh → Ş, Ch → Ç, O‘ → Ö, G‘ → Ğ</p><button id="music" class="mini" type="button">🎵 Musiqani yoqish</button></header>
 <div class="card">
-<label for="in">Eski alifbodagi matn</label>
-<textarea id="in" placeholder="Masalan: Toshkent go‘zal shahar"></textarea>
+<label for="in">Lotin yoki kirill matn</label>
+<textarea id="in" placeholder="Masalan: Toshkent go‘zal shahar / Тошкент гўзал шаҳар"></textarea>
 <label for="out">Yangi alifbodagi matn</label>
 <textarea id="out" readonly></textarea>
 <button id="copy" disabled>Nusxalash</button>
@@ -61,7 +62,24 @@ requestAnimationFrame(draw)})();
 </script>
 <script>
 const $=id=>document.getElementById(id), i=$('in'), o=$('out'), b=$('copy');
-function convert(t){
+const K={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'yo',ж:'j',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'x',ц:'s',ч:'ç',ш:'ş',щ:'şç',ъ:'’',ы:'i',ь:'',э:'e',ю:'yu',я:'ya',ў:'ö',қ:'q',ғ:'ğ',ҳ:'h'};
+function cyr(t){
+  t=t.replace(/(сент|окт)(я)(?=бр)/gi,(m,a,y)=>a+(y==='Я'?'А':'а'));
+  return t.replace(/[а-яёўқғҳ]/gi,(m,p)=>{
+    const c=m.toLowerCase(), prev=(t[p-1]||'').toLowerCase(), next=t[p+1]||'';
+    let r=K[c];
+    if(r===undefined) return m;
+    if(c==='е'&&(!/[а-яёўқғҳ]/.test(prev)||/[аеёиоуэюяўъь]/.test(prev))) r='ye';
+    if(c==='ц'&&/[аеёиоуэюяў]/.test(prev)) r='ts';
+    if(c==='ъ'&&/[еёюя]/i.test(next)) r='';
+    if(m===c||!r) return r;
+    const n=/[а-яёўқғҳ]/i.test(next)?next:(t[p-1]||'');
+    const all=n!==n.toLowerCase();
+    return all?r.toUpperCase():r[0].toUpperCase()+r.slice(1);
+  });
+}
+function convert(t){return cyr(latin(t))}
+function latin(t){
   return t.split(/((?:https?:\/\/|www\.)\S+|\S+@\S+)/).map((s,n)=>n%2?s:s
     .replace(/([OoGg])['‘’ʻʼ`´]/g,(m,c)=>({O:'Ö',o:'ö',G:'Ğ',g:'ğ'})[c])
     .replace(/sh/gi,m=>m[0]==='S'?'Ş':'ş')
@@ -74,5 +92,23 @@ b.addEventListener('click',async()=>{
   b.textContent='Nusxalandi';
 });
 </script>
+<script>
+(()=>{
+const m=document.getElementById('music'),list=['1.mp3','2.mp3','3.mp3'];
+let n=0,fails=0,off=false;
+const au=new Audio(list[0]);
+const label=()=>m.textContent=au.paused?'🎵 Musiqani yoqish':'🔇 Musiqani o‘chirish';
+function start(){if(!off&&au.paused&&fails<list.length)au.play().catch(()=>{})}
+function next(){n=(n+1)%list.length;au.src=list[n];start()}
+au.addEventListener('ended',next);
+au.addEventListener('playing',()=>{fails=0;label()});
+au.addEventListener('pause',label);
+au.addEventListener('error',()=>{if(++fails<list.length)next();else m.textContent='Musiqa fayllari topilmadi'});
+m.addEventListener('click',()=>{if(au.paused){off=false;fails=0;au.src=list[n];start()}else{off=true;au.pause()}});
+['click','touchend','keydown'].forEach(t=>document.addEventListener(t,e=>{if(!m.contains(e.target))start()}));
+start();
+})();
+</script>
 </body>
 </html>
+
