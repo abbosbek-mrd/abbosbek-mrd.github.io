@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yangi alifbo o‘girgich</title>
+<meta name="claude:search" content="O‘zbekcha matnni yangi lotin alifbosiga o‘giruvchi vosita. Matn kiritiladi, Sh, Ch, O‘, G‘ harflari Ş, Ç, Ö, Ğ ga almashadi va natijani nusxalash mumkin.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky1:#cfe4fa;--sky2:#f4f9ff;--card:rgba(255,255,255,.88);--field:#fff;--ink:#10284a;--mute:#47607f;--gold:#9a6a08;--line:#b6cbe6;--tree:#1f5c4a;--snow:#fff;--flake:#7ea9d6;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--sky1:#050d24;--sky2:#17336a;--card:rgba(13,30,64,.85);--field:#0a1a3a;--ink:#f2f6ff;--mute:#b2c3e4;--gold:#ffd577;--line:#35528a;--tree:#06241f;--snow:#dce8ff;--flake:#fff}}
+:root[data-theme="dark"]{color-scheme:dark;--sky1:#050d24;--sky2:#17336a;--card:rgba(13,30,64,.85);--field:#0a1a3a;--ink:#f2f6ff;--mute:#b2c3e4;--gold:#ffd577;--line:#35528a;--tree:#06241f;--snow:#dce8ff;--flake:#fff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;background:linear-gradient(var(--sky1),var(--sky2)) fixed;overflow-x:hidden}
+.garland{display:flex;justify-content:space-around;height:46px;border-top:2px solid var(--tree)}
+.garland i{width:13px;height:20px;margin-top:6px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;background:var(--c);box-shadow:0 0 14px 4px var(--c);animation:blink 1.8s ease-in-out infinite alternate;border-top:5px solid var(--tree)}
+.garland i:nth-child(odd){margin-top:16px;animation-delay:.9s}
+@keyframes blink{to{opacity:.4;box-shadow:0 0 3px var(--c)}}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+main{max-width:640px;margin:auto;padding:12px 16px 150px;position:relative;z-index:1}
+header{text-align:center;margin-bottom:20px}
+h1{font:700 clamp(2rem,9vw,3.2rem)/1.15 "Playfair Display",Georgia,serif;color:var(--gold);margin:0 0 8px}
+p{margin:0;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 18px 50px rgba(0,10,40,.25);border-top:7px solid var(--snow)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+label:first-child{margin-top:0}
+textarea{width:100%;min-height:150px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink);font:inherit;resize:vertical}
+button{margin-top:16px;width:100%;padding:15px;border:1px solid #ffd577;border-radius:40px;background:linear-gradient(#d61f3f,#96102a);color:#fff;font:700 1.05rem Manrope,system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.land{position:fixed;left:0;right:0;bottom:0;height:120px;pointer-events:none}
+.land b{position:absolute;bottom:20px;width:70px;height:100px;background:var(--tree);clip-path:polygon(50% 0,75% 33%,63% 33%,88% 66%,72% 66%,100% 100%,0 100%,28% 66%,12% 66%,37% 33%,25% 33%)}
+.land::after{content:"";position:absolute;left:-10%;right:-10%;bottom:-45px;height:85px;border-radius:50%;background:var(--snow)}
+@media (prefers-reduced-motion:reduce){.garland i{animation:none}}
+</style>
+</head>
+<body>
+<div class="garland" aria-hidden="true"></div>
+<canvas aria-hidden="true"></canvas>
+<div class="land" aria-hidden="true"><b style="left:2%"></b><b style="left:13%;height:70px;width:50px"></b><b style="right:3%"></b><b style="right:16%;height:65px;width:46px"></b></div>
+<main>
+<header><h1>Yangi yilingiz bilan!</h1><p>2027-yilga yangi alifbo bilan kiring: Sh → Ş, Ch → Ç, O‘ → Ö, G‘ → Ğ</p></header>
+<div class="card">
+<label for="in">Eski alifbodagi matn</label>
+<textarea id="in" placeholder="Masalan: Toshkent go‘zal shahar"></textarea>
+<label for="out">Yangi alifbodagi matn</label>
+<textarea id="out" readonly></textarea>
+<button id="copy" disabled>Nusxalash</button>
+</div>
+</main>
+<script>
+(()=>{const g=document.querySelector('.garland'),col=['#ff4d5e','#ffd34d','#3ddc84','#4db5ff'];
+for(let n=0;n<14;n++){const l=document.createElement('i');l.style.setProperty('--c',col[n%4]);g.append(l)}
+const c=document.querySelector('canvas'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const f=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),r:Math.random()*2.5+.8,p:Math.random()*6}));
+function draw(t){if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}
+x.clearRect(0,0,c.width,c.height);x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--flake');x.globalAlpha=.75;
+for(const s of f){if(!still)s.y=(s.y+s.r*.0005)%1;x.beginPath();x.arc(s.x*c.width+Math.sin(t/1000+s.p)*12,s.y*c.height,s.r,0,7);x.fill()}
+if(!still)requestAnimationFrame(draw)}
+requestAnimationFrame(draw)})();
+</script>
+<script>
+const $=id=>document.getElementById(id), i=$('in'), o=$('out'), b=$('copy');
+function convert(t){
+  return t.split(/((?:https?:\/\/|www\.)\S+|\S+@\S+)/).map((s,n)=>n%2?s:s
+    .replace(/([OoGg])['‘’ʻʼ`´]/g,(m,c)=>({O:'Ö',o:'ö',G:'Ğ',g:'ğ'})[c])
+    .replace(/sh/gi,m=>m[0]==='S'?'Ş':'ş')
+    .replace(/ch/gi,m=>m[0]==='C'?'Ç':'ç')).join('');
+}
+i.addEventListener('input',()=>{o.value=convert(i.value);b.disabled=!i.value;b.textContent='Nusxalash'});
+b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(o.value)}
+  catch(e){o.select();if(!document.execCommand('copy')){b.textContent='Matn belgilandi, qo‘lda nusxalang';return}}
+  b.textContent='Nusxalandi';
+});
+</script>
+</body>
+</html>
